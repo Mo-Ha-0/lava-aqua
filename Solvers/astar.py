@@ -1,26 +1,10 @@
 import time
 import heapq
 from typing import List, Optional, Tuple
-
 from Game.actions import get_actions, apply_action
 from Game.environment import update_environment
 from Game.game_state import GameState
-
-Action = Tuple[int, int]
-
-
-def reconstruct_path(parents: dict, goal_state: GameState) -> List[Action]:
-    path = []
-    cur = goal_state
-    while True:
-        entry = parents.get(cur)
-        if entry is None:
-            break
-        parent_state, action = entry
-        path.append(action)
-        cur = parent_state
-    path.reverse()
-    return path
+from Solvers.helpers import print_progress, print_win_message, time_space_constraints, reconstruct_path, Action
 
 
 def manhattan_distance(pos1: Tuple[int, int], pos2: Tuple[int, int]) -> int:
@@ -57,12 +41,8 @@ def a_star(initial_state: GameState,
     expansions = 0
 
     while frontier:
-        # if time_limit_s is not None and (time.time() - start_time) > time_limit_s:
-        #     elapsed_time = time.time() - start_time
-        #     print(f"A*: Time limit exceeded ({elapsed_time:.2f}s > {time_limit_s}s)")
-        #     return None
-        # if expansions > max_expansions:
-        #     print("A*: Maximum expansions reached")
+        
+        # if time_space_constraints(500_000, 30.0, start_time, expansions):
         #     return None
 
         f, _, current_state = heapq.heappop(frontier)
@@ -76,15 +56,10 @@ def a_star(initial_state: GameState,
 
         expansions += 1
 
-        if expansions % progress_every == 0:
-            elapsed_time = time.time() - start_time
-            print(f"A* expansions: {expansions}  frontier_size: {len(frontier)}  closed_set: {len(closed_set)}  elapsed_time: {elapsed_time:.2f}s")
+        print_progress(expansions, frontier, len(closed_set), start_time, progress_every, __name__.split('.')[-1].upper())
 
         if current_state.is_goal():
-            path = reconstruct_path(parents, current_state)
-            elapsed_time = time.time() - start_time
-            print(f"A*: goal found after {expansions} expansions, frontier_size: {len(frontier)}, closed_set: {len(closed_set)}, solution length {len(path)}, elapsed_time: {elapsed_time:.2f}s")
-            return path
+            return print_win_message(expansions, frontier, start_time, current_state, parents, __name__.split('.')[-1].upper())
 
         for action in get_actions(current_state):
             child = apply_action(current_state, action)

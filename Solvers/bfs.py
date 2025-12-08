@@ -1,26 +1,10 @@
 import time
 from collections import deque
 from typing import List, Optional, Tuple
-
 from Game.actions import get_actions, apply_action
 from Game.environment import update_environment
 from Game.game_state import GameState
-
-Action = Tuple[int, int]
-
-
-def reconstruct_path(parents: dict, goal_state: GameState) -> List[Action]:
-    path = []
-    cur = goal_state
-    while True:
-        entry = parents.get(cur)
-        if entry is None:
-            break
-        parent_state, action = entry
-        path.append(action)
-        cur = parent_state
-    path.reverse()
-    return path
+from Solvers.helpers import print_progress, print_win_message, time_space_constraints, reconstruct_path, Action
 
 
 def bfs(initial_state: GameState,
@@ -38,20 +22,14 @@ def bfs(initial_state: GameState,
     expansions = 0
 
     while frontier:
-        # if time_limit_s is not None and (time.time() - start_time) > time_limit_s:
-        #     elapsed_time = time.time() - start_time
-        #     print(f"BFS: Time limit exceeded ({elapsed_time:.2f}s > {time_limit_s}s)")
-        #     return None
-        # if expansions > max_expansions:
-        #     print("BFS: Maximum expansions reached")
+        
+        # if time_space_constraints(500_000, 30.0, start_time, expansions):
         #     return None
 
         state = frontier.popleft()
         expansions += 1
 
-        if expansions % progress_every == 0:
-            elapsed_time = time.time() - start_time
-            print(f"BFS expansions: {expansions}  frontier_size: {len(frontier)}  visited: {len(visited)}  elapsed_time: {elapsed_time:.2f}s")
+        print_progress(expansions, frontier, len(visited), start_time, progress_every, __name__.split('.')[-1].upper())
 
         for action in get_actions(state):
             child = apply_action(state, action)
@@ -67,10 +45,7 @@ def bfs(initial_state: GameState,
             parents[child] = (state, action)
 
             if child.is_goal():
-                path = reconstruct_path(parents, child)
-                elapsed_time = time.time() - start_time
-                print(f"BFS: goal found after {expansions} expansions, frontier_size: {len(frontier)}, visited: {len(visited)}, solution length {len(path)}, elapsed_time: {elapsed_time:.2f}s")
-                return path
+                return print_win_message(expansions, frontier, start_time, child, parents, __name__.split('.')[-1].upper())
 
             visited.add(child)
             frontier.append(child)

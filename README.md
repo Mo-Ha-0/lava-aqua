@@ -94,7 +94,8 @@ Lava&Aqua/
     ├── bfs.py              # Breadth-First Search
     ├── dfs.py              # Depth-First Search
     ├── ucs.py              # Uniform Cost Search
-    └── astar.py            # A* Algorithm
+    ├── astar.py            # A* Algorithm
+    └── helpers.py          # Helper methods used in other solvers
 ```
 
 ## 🔍 AI Solvers
