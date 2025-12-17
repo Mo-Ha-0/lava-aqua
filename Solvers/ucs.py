@@ -44,7 +44,7 @@ def ucs(initial_state: GameState,
 
         expansions += 1
 
-        print_progress(expansions, frontier, generated, start_time, progress, __name__.split('.')[-1].upper())
+        print_progress(expansions, frontier, start_time, progress, __name__.split('.')[-1].upper())
 
         if state.is_goal():
             return print_win_message(expansions, frontier, start_time, state, parents, __name__.split('.')[-1].upper())

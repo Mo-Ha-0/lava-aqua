@@ -33,13 +33,12 @@ def time_space_constraints(max_expansions: int = 500_000,
 
 def print_progress(expansions: int,
                    frontier: List,
-                   generated: int,
                    start_time: float,
                    progress: int = 5000,
                    algorithm: string = None) -> None:
     if expansions % progress == 0:
         elapsed = time.time() - start_time
-        print(f"{algorithm} expansions: {expansions}, frontier: {len(frontier)}, generated: {generated}, elapsed: {elapsed:.2f}s!")
+        print(f"{algorithm} expansions: {expansions}, frontier: {len(frontier)}, elapsed: {elapsed:.2f}s!")
 
 def print_win_message(expansions: int,
                       frontier: List,

@@ -1,5 +1,6 @@
 import sys
 import warnings
+from Solvers.hill_clim import hill_clim
 from Solvers.bfs import bfs
 from Solvers.dfs import dfs
 from Solvers.ucs import ucs
@@ -82,7 +83,7 @@ def run_game(level_text: str):
                     elif event.key == pygame.K_q:
                         keep_going_brother = False
                         should_exit = True
-                    elif event.key == pygame.K_h:
+                    elif event.key == pygame.K_p:
                         keep_going_brother = False
                         main()
                     elif event.key == pygame.K_r:
@@ -160,6 +161,28 @@ def run_game(level_text: str):
                                         print("WIN! Goal reached!")
                                         break
                             print("UCS finished path execution.")
+                            
+                    elif event.key == pygame.K_h:
+                        print("Running Hill_Clim...")
+                        solution = hill_clim(state)
+
+                        if solution:
+                            readable = [ACTION_NAMES[a] for a in solution]
+                            print("Solution found:", " → ".join(readable))
+                            print("Solution length: ", len(readable))
+                            for action in solution:
+                                pygame.time.delay(150)
+                                new_state = apply_action(state, action)
+                                if new_state:
+                                    new_state = update_environment(new_state)
+                                    state = new_state
+                                    draw_grid(screen, state, textures)
+                                    pygame.display.flip()
+                                    if state.is_goal():
+                                        game_won = True
+                                        print("WIN! Goal reached!")
+                                        break
+                            print("Hill_Clim finished path execution.")
                         else:
                             print("No solution found.")
                     elif event.key == pygame.K_a:
@@ -186,7 +209,6 @@ def run_game(level_text: str):
                         else:
                             print("No solution found.")
                     if action is not None and not (game_won or game_lost):
-                        print('slkdlksjdgklrjgrklg')
                         new_state = apply_action(state, action)
                         if new_state is not None:
                             temp_state.append(state)
@@ -212,7 +234,7 @@ def run_game(level_text: str):
                     elif event.key == pygame.K_q:
                         keep_going_brother = False
                         should_exit = True
-                    elif event.key == pygame.K_h:
+                    elif event.key == pygame.K_p:
                         keep_going_brother = False
                         should_exit = True
                         main()

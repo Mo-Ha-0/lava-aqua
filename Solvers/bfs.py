@@ -29,7 +29,7 @@ def bfs(initial_state: GameState,
         state = frontier.popleft()
         expansions += 1
 
-        print_progress(expansions, frontier, len(visited), start_time, progress_every, __name__.split('.')[-1].upper())
+        print_progress(expansions, frontier, start_time, progress_every, __name__.split('.')[-1].upper())
 
         for action in get_actions(state):
             child = apply_action(state, action)
